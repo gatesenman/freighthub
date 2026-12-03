@@ -75,8 +75,10 @@ _DUMMY = hash_password("dummy-password-for-timing", 1000)
 
 
 def check_new_password(pw: str):
-    if not isinstance(pw, str) or len(pw) < MIN_PASSWORD:
+    if not isinstance(pw, str) or len(pw.strip()) < MIN_PASSWORD:
         return f"密码至少 {MIN_PASSWORD} 位"
+    if pw != pw.strip():
+        return "密码首尾不能有空格"
     if len(pw) > MAX_PASSWORD:
         return "密码过长"
     return None
@@ -283,7 +285,6 @@ def origin_ok(request, allowed, trust_proxy):
     if trust_proxy and request.headers.get("x-forwarded-host"):
         hosts.add(request.headers["x-forwarded-host"].split(",")[0].strip().lower())
     return o in hosts or o in allowed
-
 
 class LoginReq(BaseModel):
     username: str = ""
