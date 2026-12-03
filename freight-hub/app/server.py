@@ -280,11 +280,18 @@ def origin_ok(request, allowed, trust_proxy):
     if not origin:
         return True          # 非浏览器客户端（curl / 脚本）没有 Origin；它们没有 Cookie 可被借用，仍需会话 + CSRF 令牌
     from urllib.parse import urlparse
-    o = urlparse(origin).netloc.lower()
+    u = urlparse(origin)
+    if u.scheme not in ("http", "https") or u.username is not None or u.password is not None or not u.hostname:
+        return False
+    o = u.netloc.lower()
+    if "@" in o:
+        o = o.rsplit("@", 1)[-1]
     hosts = {request.headers.get("host", "").lower()}
     if trust_proxy and request.headers.get("x-forwarded-host"):
         hosts.add(request.headers["x-forwarded-host"].split(",")[0].strip().lower())
+    allowed = {a.lower() for a in (allowed or [])}
     return o in hosts or o in allowed
+
 
 class LoginReq(BaseModel):
     username: str = ""
