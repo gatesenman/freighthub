@@ -4,6 +4,7 @@
   - 浮窗定位：鼠标位置 → 浮窗左上角（多显示器 / 负坐标 / 高 DPI / 贴边翻转 / 夹紧到工作区）"""
 import math
 import re
+import unicodedata
 
 from .countries import COUNTRIES
 
@@ -17,7 +18,7 @@ _WEIGHT_UNIT = re.compile(rf"{_NUM}\s*(kg|公斤|千克|g|克|斤)(?![A-Za-z])",
 
 def resolve_country(text):
     """'US' / 'us' / '美国' / '美国 US' → ('US', '美国')；认不出 → None。"""
-    t = (text or "").strip()
+    t = unicodedata.normalize("NFKC", text or "").strip()
     if not t:
         return None
     up = t.upper()
@@ -41,7 +42,7 @@ def resolve_country(text):
 
 def parse_quick_text(text):
     """解析一行快速输入。返回 dict(country, country_name, weight, length, width, height)，失败抛 ValueError（中文原因）。"""
-    s = (text or "").strip()
+    s = unicodedata.normalize("NFKC", text or "").strip()
     if not s:
         raise ValueError("请输入「国家 重量」，例如：美国 2kg 或 US 1.5 30x20x10")
     length = width = height = 0.0
